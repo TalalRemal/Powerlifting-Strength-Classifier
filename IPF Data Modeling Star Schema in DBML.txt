@@ -1,0 +1,66 @@
+// ==========================================
+// OPENPOWERLIFTING STAR SCHEMA DATA MODEL
+// ==========================================
+
+// --- DIMENSION TABLES (Contextual Attributes) ---
+
+Table dim_lifter {
+  lifter_key int [pk, increment]
+  name varchar
+  sex varchar
+  age_class varchar
+  birth_year_class int
+}
+
+Table dim_meet {
+  meet_key int [pk, increment]
+  meet_name varchar
+  country varchar
+  meet_country varchar
+  federation varchar
+  parent_fed varchar
+  sanctioned varchar
+  tested varchar
+}
+
+Table dim_equipment {
+  equipment_key int [pk, increment]
+  equipment_type varchar
+}
+
+// --- FACT TABLE (Central Measures & Metrics) ---
+
+Table fact_meet_performances {
+  performance_id int [pk, increment]
+  
+  // Foreign Keys (Marked NOT NULL for Star Schema integrity)
+  lifter_key int [not null]
+  meet_key int [not null]
+  equipment_key int [not null]
+  
+  // Numerical Facts & Scores
+  bodyweight decimal
+  best_3_squat decimal
+  best_3_bench decimal
+  best_3_deadlift decimal
+  total_kg decimal
+  place varchar
+  dots decimal
+  wilks decimal
+  glossbrenner decimal
+  goodlift decimal
+  
+  // Engineered Features & Target Variable
+  squat_prop decimal
+  bench_prop decimal
+  deadlift_prop decimal
+  prior_best_total decimal
+  career_metric decimal
+  specialization varchar
+}
+
+// --- STAR SCHEMA RELATIONSHIPS ---
+
+Ref: fact_meet_performances.lifter_key > dim_lifter.lifter_key
+Ref: fact_meet_performances.meet_key > dim_meet.meet_key
+Ref: fact_meet_performances.equipment_key > dim_equipment.equipment_key
